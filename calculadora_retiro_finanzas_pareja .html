@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Retiro - Finanzas en Pareja</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #4b4b4b 0%, #5ec57e 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .input-focus:focus {
+            border-color: #5ec57e;
+            box-shadow: 0 0 0 3px rgba(94, 197, 126, 0.1);
+        }
+        .brand-green {
+            color: #5ec57e;
+        }
+        .brand-gray {
+            color: #4b4b4b;
+        }
+        .bg-brand-green {
+            background-color: #5ec57e;
+        }
+        .bg-brand-gray {
+            background-color: #4b4b4b;
+        }
+        .btn-whatsapp {
+            background-color: #25D366;
+        }
+        .btn-whatsapp:hover {
+            background-color: #1DA851;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <div class="gradient-bg text-white py-8">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-4xl font-bold mb-2">💰 Calculadora de Retiro</h1>
+            <p class="text-xl opacity-90">Finanzas en Pareja</p>
+            <p class="text-sm opacity-75 mt-2">Planifica tu futuro financiero con confianza</p>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Formulario -->
+            <div class="bg-white rounded-2xl p-8 card-shadow">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                    📊 Datos para tu Cálculo
+                </h2>
+                
+                <form id="retirementForm" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Tu Nombre (opcional)</label>
+                        <input type="text" id="userName" placeholder="Ej: María" 
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg input-focus transition-all">
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Edad Actual</label>
+                            <input type="number" id="currentAge" value="35" min="18" max="65" 
+                                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg input-focus transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Edad de Retiro</label>
+                            <input type="number" id="retirementAge" value="65" min="50" max="80" 
+                                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg input-focus transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Esperanza de Vida</label>
+                        <input type="number" id="lifeExpectancy" value="85" min="70" max="100" 
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg input-focus transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Pensión Mensual Deseada (pesos actuales)</label>
+                        <input type="number" id="monthlyPension" value="15000" min="1000" step="1000" 
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg input-focus transition-all">
+                    </div>
+
+                    <!-- Ajustes Avanzados -->
+                    <div class="border-t pt-4">
+                        <button type="button" onclick="toggleAdvanced()" class="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-600 hover:text-gray-800">
+                            <span>⚙️ Ajustes Avanzados</span>
+                            <span id="advancedIcon">▼</span>
+                        </button>
+                        
+                        <div id="advancedSettings" class="hidden mt-4 space-y-4">
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Inflación Anual (%)</label>
+                                    <input type="number" id="inflation" value="4" min="0" max="15" step="0.1" 
+                                           class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg input-focus transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Rendimiento Anual (%)</label>
+                                    <input type="number" id="returnRate" value="7" min="0" max="20" step="0.1" 
+                                           class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg input-focus transition-all">
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-500 italic">
+                                💡 Estos valores afectan la proyección de tu capital necesario. Los valores predeterminados son estimaciones conservadoras.
+                            </p>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-green-600 text-white py-4 px-6 rounded-lg font-bold text-lg hover:from-green-600 hover:to-green-700 transition-all transform hover:scale-105">
+                        🧮 Calcular mi Retiro
+                    </button>
+                </form>
+            </div>
+
+            <!-- Resultados -->
+            <div class="bg-white rounded-2xl p-8 card-shadow">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                    📈 Resultados de tu Planificación
+                </h2>
+                
+                <div id="results" class="hidden">
+                    <div class="bg-gradient-to-r from-purple-100 to-green-100 rounded-xl p-6 mb-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-3">💡 Resumen Ejecutivo</h3>
+                        <p id="summaryText" class="text-gray-700 leading-relaxed"></p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-green-50 rounded-lg p-4 text-center border-2 border-green-200">
+                            <div class="text-2xl font-bold text-green-600" id="capitalNeeded"></div>
+                            <div class="text-sm text-gray-600">Capital Necesario</div>
+                        </div>
+                        <div class="bg-purple-50 rounded-lg p-4 text-center border-2 border-purple-200">
+                            <div class="text-2xl font-bold text-purple-600" id="adjustedPension"></div>
+                            <div class="text-sm text-gray-600">Pensión Ajustada</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6 rounded">
+                        <p class="text-xs text-yellow-800">
+                            <strong>Importante:</strong> Los resultados son proyecciones estimadas y pueden variar según las condiciones del mercado.
+                        </p>
+                    </div>
+
+                    <div class="flex gap-3 mb-6">
+                        <button onclick="downloadPDF()" class="flex-1 bg-red-500 text-white py-3 px-4 rounded-lg font-semibold hover:bg-red-600 transition-all">
+                            📄 Descargar PDF
+                        </button>
+                        <button onclick="contactWhatsApp()" class="flex-1 btn-whatsapp text-white py-3 px-4 rounded-lg font-semibold transition-all">
+                            💬 Asesoría
+                        </button>
+                    </div>
+                </div>
+
+                <div id="placeholder" class="text-center py-12 text-gray-400">
+                    <div class="text-6xl mb-4">🎯</div>
+                    <p class="text-lg">Completa el formulario para ver tu plan de retiro</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficas -->
+        <div id="chartsSection" class="hidden mt-8 grid lg:grid-cols-2 gap-8">
+            <div class="bg-white rounded-2xl p-6 card-shadow">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">📊 Capital Disponible por Año</h3>
+                <canvas id="capitalChart" width="400" height="300"></canvas>
+            </div>
+            <div class="bg-white rounded-2xl p-6 card-shadow">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">💰 Retiros Anuales Ajustados</h3>
+                <canvas id="withdrawalChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <h3 class="text-2xl font-bold mb-4 brand-green">Finanzas en Pareja</h3>
+            <p class="text-sm text-gray-300 mb-4">Psicoeducación financiera para tu bienestar patrimonial</p>
+            <div class="mb-4">
+                <a href="mailto:contacto@parejafinanciera.com" class="text-green-400 hover:text-green-300 text-sm">
+                    📧 contacto@parejafinanciera.com
+                </a>
+            </div>
+            <p class="text-xs text-gray-400 max-w-2xl mx-auto mb-4">
+                Esta calculadora no recopila ni almacena datos personales. Los cálculos se realizan localmente en tu navegador.
+            </p>
+            <a href="https://www.parejafinanciera.com/aviso-de-privacidad" target="_blank" class="text-green-400 hover:text-green-300 text-sm underline">
+                Aviso de Privacidad
+            </a>
+            <p class="text-xs text-gray-500 mt-4">© 2024 Finanzas en Pareja. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        let calculationData = {};
+        let capitalChart = null;
+        let withdrawalChart = null;
+
+        function toggleAdvanced() {
+            const settings = document.getElementById('advancedSettings');
+            const icon = document.getElementById('advancedIcon');
+            
+            if (settings.classList.contains('hidden')) {
+                settings.classList.remove('hidden');
+                icon.textContent = '▲';
+            } else {
+                settings.classList.add('hidden');
+                icon.textContent = '▼';
+            }
+        }
+
+        document.getElementById('retirementForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            calculateRetirement();
+        });
+
+        function calculateRetirement() {
+            // Obtener valores del formulario
+            const userName = document.getElementById('userName').value.trim();
+            const currentAge = parseInt(document.getElementById('currentAge').value);
+            const retirementAge = parseInt(document.getElementById('retirementAge').value);
+            const lifeExpectancy = parseInt(document.getElementById('lifeExpectancy').value);
+            const monthlyPension = parseFloat(document.getElementById('monthlyPension').value);
+            const inflation = parseFloat(document.getElementById('inflation').value) / 100;
+            const returnRate = parseFloat(document.getElementById('returnRate').value) / 100;
+
+            // Cálculos
+            const yearsToRetirement = retirementAge - currentAge;
+            const yearsInRetirement = lifeExpectancy - retirementAge;
+            const adjustedAnnualPension = monthlyPension * 12 * Math.pow(1 + inflation, yearsToRetirement);
+            
+            // Calcular capital necesario
+            let capitalNeeded = 0;
+            for (let year = 0; year <= yearsInRetirement; year++) {
+                const annualWithdrawal = adjustedAnnualPension * Math.pow(1 + inflation, year);
+                let presentValue = annualWithdrawal / Math.pow(1 + returnRate, year + 1);
+                capitalNeeded += presentValue;
+            }
+            
+            // Simular evolución del capital año por año
+            const years = [];
+            const capitalData = [];
+            const withdrawalData = [];
+            let currentCapital = capitalNeeded;
+            
+            for (let year = 0; year <= yearsInRetirement; year++) {
+                years.push(retirementAge + year);
+                
+                // Capital al inicio del año (antes del retiro)
+                capitalData.push((currentCapital / 1000000).toFixed(2));
+                
+                // Retiro anual ajustado por inflación
+                const annualWithdrawal = adjustedAnnualPension * Math.pow(1 + inflation, year);
+                withdrawalData.push((annualWithdrawal / 1000).toFixed(2));
+                
+                // Restar el retiro del año
+                currentCapital -= annualWithdrawal;
+                
+                // Aplicar rendimiento al capital restante (si no es el último año)
+                if (year < yearsInRetirement) {
+                    currentCapital *= (1 + returnRate);
+                }
+                
+                // Asegurar que no sea negativo
+                currentCapital = Math.max(0, currentCapital);
+            }
+
+            // Guardar datos para compartir
+            calculationData = {
+                userName,
+                currentAge,
+                retirementAge,
+                lifeExpectancy,
+                monthlyPension,
+                capitalNeeded,
+                adjustedAnnualPension,
+                yearsInRetirement,
+                yearsToRetirement,
+                inflation: inflation * 100,
+                returnRate: returnRate * 100
+            };
+
+            // Mostrar resultados
+            displayResults(capitalNeeded, adjustedAnnualPension, monthlyPension, yearsInRetirement, yearsToRetirement, userName);
+            
+            // Crear gráficas
+            createCharts(years, capitalData, withdrawalData);
+        }
+
+        function displayResults(capitalNeeded, adjustedPension, originalPension, yearsInRetirement, yearsToRetirement, userName) {
+            const capitalInMillions = (capitalNeeded / 1000000).toFixed(2);
+            const adjustedMonthly = Math.round(adjustedPension / 12);
+            
+            const greeting = userName ? `${userName}, necesitarás` : 'Necesitarás';
+            const inflationRate = calculationData.inflation.toFixed(1);
+            
+            document.getElementById('summaryText').innerHTML = `
+                ${greeting} acumular <strong>$${capitalInMillions} millones de pesos</strong> al momento de tu retiro 
+                para recibir <strong>$${adjustedMonthly.toLocaleString('es-MX')} mensuales</strong> (equivalente a $${Math.round(originalPension).toLocaleString('es-MX')} 
+                en dinero actual) durante <strong>${yearsInRetirement} años</strong> de jubilación.<br><br>
+                <span class="text-sm text-gray-600">
+                    💡 Este cálculo considera una inflación anual del ${inflationRate}% y un rendimiento del ${calculationData.returnRate.toFixed(1)}% 
+                    para proyectar el poder adquisitivo real de tu pensión.
+                </span>
+            `;
+            
+            document.getElementById('capitalNeeded').textContent = `$${capitalInMillions}M`;
+            document.getElementById('adjustedPension').textContent = `$${adjustedMonthly.toLocaleString('es-MX')}`;
+            
+            document.getElementById('results').classList.remove('hidden');
+            document.getElementById('placeholder').classList.add('hidden');
+            document.getElementById('chartsSection').classList.remove('hidden');
+        }
+
+        function createCharts(years, capitalData, withdrawalData) {
+            // Destruir gráficas anteriores si existen
+            if (capitalChart) capitalChart.destroy();
+            if (withdrawalChart) withdrawalChart.destroy();
+
+            // Gráfica de Capital
+            const capitalCtx = document.getElementById('capitalChart').getContext('2d');
+            capitalChart = new Chart(capitalCtx, {
+                type: 'line',
+                data: {
+                    labels: years,
+                    datasets: [{
+                        label: 'Capital (Millones)',
+                        data: capitalData,
+                        borderColor: '#5ec57e',
+                        backgroundColor: 'rgba(94, 197, 126, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Millones de Pesos'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Edad'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Gráfica de Retiros
+            const withdrawalCtx = document.getElementById('withdrawalChart').getContext('2d');
+            withdrawalChart = new Chart(withdrawalCtx, {
+                type: 'bar',
+                data: {
+                    labels: years.slice(0, -1),
+                    datasets: [{
+                        label: 'Retiro Anual (Miles)',
+                        data: withdrawalData.slice(0, -1),
+                        backgroundColor: '#e6e6fa',
+                        borderColor: '#9370db',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Miles de Pesos'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Edad'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Header
+            doc.setFillColor(94, 197, 126);
+            doc.rect(0, 0, 210, 30, 'F');
+            
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(24);
+            doc.text('Plan de Retiro Personalizado', 105, 15, { align: 'center' });
+            doc.setFontSize(12);
+            doc.text('Finanzas en Pareja', 105, 23, { align: 'center' });
+            
+            // Contenido
+            doc.setTextColor(0, 0, 0);
+            const yStart = 45;
+            
+            if (calculationData.userName) {
+                doc.setFontSize(14);
+                doc.text(`Preparado para: ${calculationData.userName}`, 20, yStart);
+            }
+            
+            doc.setFontSize(12);
+            let y = calculationData.userName ? yStart + 15 : yStart;
+            
+            doc.text(`Edad actual: ${calculationData.currentAge} años`, 20, y);
+            y += 10;
+            doc.text(`Edad de retiro: ${calculationData.retirementAge} años`, 20, y);
+            y += 10;
+            doc.text(`Esperanza de vida: ${calculationData.lifeExpectancy} años`, 20, y);
+            y += 10;
+            doc.text(`Pensión mensual deseada: $${Math.round(calculationData.monthlyPension).toLocaleString('es-MX')}`, 20, y);
+            
+            y += 20;
+            doc.setFontSize(16);
+            doc.setTextColor(94, 197, 126);
+            doc.text('RESULTADO:', 20, y);
+            
+            y += 12;
+            doc.setFontSize(14);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`Capital necesario: $${(calculationData.capitalNeeded/1000000).toFixed(2)} millones`, 20, y);
+            y += 10;
+            doc.text(`Años de retiro: ${calculationData.yearsInRetirement} años`, 20, y);
+            
+            // Disclaimer
+            y += 25;
+            doc.setFontSize(9);
+            doc.setTextColor(128, 128, 128);
+            const disclaimerLines = doc.splitTextToSize('Los resultados son proyecciones estimadas y pueden variar según las condiciones del mercado.', 170);
+            doc.text(disclaimerLines, 20, y);
+            
+            // Call to Action
+            y += 20;
+            doc.setFillColor(94, 197, 126);
+            doc.roundedRect(15, y - 5, 180, 38, 3, 3, 'F');
+            
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(14);
+            doc.text('¿Cómo alcanzar tu meta de retiro?', 105, y + 5, { align: 'center' });
+            
+            doc.setFontSize(11);
+            doc.text('Te ayudamos a construir tu plan de ahorro con:', 105, y + 13, { align: 'center' });
+            
+            doc.setFontSize(10);
+            doc.text('• Fondos indexados de bajo costo', 105, y + 21, { align: 'center' });
+            doc.text('• Inversiones en renta variable', 105, y + 27, { align: 'center' });
+            
+            // Footer - Posición fija en la parte inferior
+            doc.setTextColor(75, 75, 75);
+            doc.setFontSize(10);
+            doc.text('Finanzas en Pareja - Psicoeducación Financiera', 105, 275, { align: 'center' });
+            doc.setFontSize(9);
+            doc.text('contacto@parejafinanciera.com', 105, 281, { align: 'center' });
+            doc.text('WhatsApp: 55-6968-0253', 105, 286, { align: 'center' });
+            
+            const fileName = calculationData.userName ? 
+                `plan-retiro-${calculationData.userName.toLowerCase().replace(/\s+/g, '-')}.pdf` : 
+                'plan-retiro.pdf';
+            doc.save(fileName);
+        }
+
+        function contactWhatsApp() {
+            const message = 'Hola! Me gustaría conocer más sobre estrategias de ahorro para el retiro.';
+            const phoneNumber = '5215569680253';
+            const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+    </script>
+</body>
+</html>
